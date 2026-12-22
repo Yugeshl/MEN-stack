@@ -1023,3 +1023,14 @@ fieldset input {
 @media (max-width: 760px) {
   .account details summary { padding: 10px; }
 }
+.brandCart {
+  padding: 7px;
+  border-radius: 12px;
+  background: linear-gradient(140deg, #ff862e, #ed4211);
+  color: white;
+  box-shadow: 0 3px 8px #ed561523;
+}
+[data-theme=dark] header strong { color: #91afff; }
+@media (max-width: 760px) {
+  .brandCart { width: 30px; height: 30px; padding: 5px; border-radius: 9px; }
+}

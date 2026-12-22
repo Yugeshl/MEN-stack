@@ -12,7 +12,7 @@ import { createRoot } from "react-dom/client";
 import {
   Search,
   ArrowLeft,
-  Layers,
+  ShoppingCart,
   MapPin,
   Plus,
   Minus,
@@ -218,7 +218,7 @@ function Store() {
     <>
       <header>
         <strong>
-          <Layers color="#eb552f" size={30} />
+          <ShoppingCart className="brandCart" aria-hidden="true" size={38} strokeWidth={2.5} />
           Quickmart
         </strong>
 
@@ -607,4 +607,3 @@ function Store() {
   );
 }
 createRoot(document.getElementById("root")).render(<Store />);
-
