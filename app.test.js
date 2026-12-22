@@ -1,20 +1,20 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { MongoClient } from "mongodb";
-import { MongoMemoryServer } from "mongodb-memory-server-core";
+
 import { createApp } from "./app.js";
 
 test("Store API", async (t) => {
-  const mongo = await MongoMemoryServer.create();
-  const client = new MongoClient(mongo.getUri());
-  const db = client.db("test");
+  const database = "test_" + crypto.randomUUID();
+  const client = new MongoClient(process.env.MONGODB_URI);
+  const db = client.db(database);
   const app = await createApp(db);
   const server = app.listen(0, "127.0.0.1");
   await new Promise((resolve) => server.once("listening", resolve));
   t.after(async () => {
     server.close();
+    await client.db(database).dropDatabase();
     await client.close();
-    await mongo.stop();
   });
   const url = "http://127.0.0.1:" + server.address().port + "/api/";
   const post = (items, name = "Test") =>

@@ -1,14 +1,14 @@
 import { chromium } from "playwright-core";
-import { MongoMemoryServer } from "mongodb-memory-server-core";
+
 import { MongoClient } from "mongodb";
 import { createApp } from "./app.js";
 import assert from "node:assert/strict";
 
-const mongo = await MongoMemoryServer.create();
-const client = new MongoClient(mongo.getUri());
-const app = await createApp(client.db("demo"));
+const database = "test_" + crypto.randomUUID();
+const client = new MongoClient(process.env.MONGODB_URI);
+const app = await createApp(client.db(database));
 const server = app.listen(0, "127.0.0.1");
-const browser = await chromium.launch({ channel: "msedge" });
+const browser = await chromium.launch({ executablePath: "/usr/bin/chromium" });
 try {
   for (const width of [1360, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 920 } });
@@ -32,14 +32,14 @@ try {
       ),
     );
     if (width === 1360)
-      await page.screenshot({ path: "store.png", fullPage: true });
+      await page.screenshot({ path: "/shots/store.png", fullPage: true });
     await click("Checkout →");
     await page.getByLabel("Pickup name").fill("Demo");
     await click("Continue to payment");
     await click("Edit order");
     await click("Continue to payment");
     if (width === 1360) {
-      await page.screenshot({ path: "payment.png" });
+      await page.screenshot({ path: "/shots/payment.png" });
       await click("Simulate payment · ₹617");
       await page.getByText(/Demo payment complete/).waitFor();
     } else {
@@ -54,6 +54,6 @@ try {
 } finally {
   await browser.close();
   server.close();
+  await client.db(database).dropDatabase();
   await client.close();
-  await mongo.stop();
 }

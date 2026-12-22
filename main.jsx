@@ -19,7 +19,18 @@ async function request(url, options) {
   return data;
 }
 
-const icons = ["🎒", "🛍️", "🎧", "🖱️", "🥜", "🍪", "☕", "🍊", "🎨", "🖌️"];
+function Photo({ id }) {
+  return (
+    <span
+      className="photo"
+      aria-hidden="true"
+      style={{
+        backgroundPosition:
+          ((id % 4) * 100) / 3 + "% " + (Math.floor(id / 4) * 100) / 3 + "%",
+      }}
+    />
+  );
+}
 function Store() {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState("shop");
@@ -112,10 +123,15 @@ function Store() {
         {shop && (
           <section>
             <div className="banner">
-              <small>THE STATIONERY SHOP</small>
+              <small>CAMPUS PICKUP</small>
               <h1>
-                Desk essentials<span>.</span>
+                Campus essentials<span>.</span>
               </h1>
+              <div className="collection">
+                <Photo id={0} />
+                <Photo id={8} />
+                <Photo id={12} />
+              </div>
             </div>
             <div className="search">
               <Search size={20} />
@@ -145,26 +161,39 @@ function Store() {
               {!visible.length && <p>No matches. Try a different search.</p>}
               {visible.map((p) => (
                 <article key={p._id}>
-                  <div aria-hidden="true" className={"art a" + p._id}>
-                    {icons[p._id - 6] || (
-                      <>
-                        <i />
-                        <i />
-                        <i />
-                      </>
-                    )}
+                  <div className="art">
+                    <Photo id={p._id} />
                   </div>
                   <h3>{p.name}</h3>
                   {p.detail}
                   <footer>
                     ₹{p.price}
-                    <button
-                      disabled={busy || cart[p._id] === 9}
-                      onClick={() => change(p._id, 1)}
-                      aria-label={"Add " + p.name}
-                    >
-                      {cart[p._id] ? cart[p._id] + " in bag +" : "ADD +"}
-                    </button>
+                    {cart[p._id] ? (
+                      <div className="counter">
+                        <button
+                          aria-label={"Remove one " + p.name}
+                          onClick={() => change(p._id, -1)}
+                        >
+                          <Minus size={15} />
+                        </button>
+                        {cart[p._id]}
+                        <button
+                          disabled={cart[p._id] === 9}
+                          aria-label={"Add another " + p.name}
+                          onClick={() => change(p._id, 1)}
+                        >
+                          <Plus size={15} />
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        className="add"
+                        aria-label={"Add " + p.name}
+                        onClick={() => change(p._id, 1)}
+                      >
+                        Add <Plus size={16} />
+                      </button>
+                    )}
                   </footer>
                 </article>
               ))}
@@ -217,6 +246,7 @@ function Store() {
             <form onSubmit={checkout}>
               {lines.map((p) => (
                 <div className="line" key={p._id}>
+                  <Photo id={p._id} />
                   <b>{p.name}</b>₹{p.price * cart[p._id]}
                   {payment ? (
                     <span>Qty {cart[p._id]}</span>
