@@ -221,7 +221,7 @@ function Store() {
           <Layers color="#eb552f" size={30} />
           Quickmart
         </strong>
-        <AccountMenu />
+
         {shop && (
           <>
             <div className="search">
@@ -245,6 +245,7 @@ function Store() {
             </button>
           </>
         )}
+        <AccountMenu />
       </header>
       <main className={shop || product ? "store" : "step"} key={page}>
         {shop && (
@@ -606,3 +607,4 @@ function Store() {
   );
 }
 createRoot(document.getElementById("root")).render(<Store />);
+
