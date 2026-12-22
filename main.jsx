@@ -20,6 +20,19 @@ async function request(url, options) {
 }
 
 function Photo({ id }) {
+  if (id >= 41) {
+    const cell = id - 41;
+    return (
+      <span
+        className="photo extra"
+        aria-hidden="true"
+        style={{
+          backgroundPosition:
+            (cell % 5) * 25 + "% " + (Math.floor(cell / 5) * 100) / 9 + "%",
+        }}
+      />
+    );
+  }
   if (id >= 16) {
     const i = id - 16;
     return (
@@ -46,7 +59,7 @@ function Photo({ id }) {
 }
 function Store() {
   const [query, setQuery] = useState("");
-  const [page, setPage] = useState("shop");
+  const [page, setPage] = useState(location.hash.slice(1) || "shop");
   const [name, setName] = useState("");
   const [method, setMethod] = useState("demo");
   useEffect(() => {
@@ -109,7 +122,13 @@ function Store() {
     setQuery("");
     window.scrollTo(0, 0);
   }
-  const shop = !payment && !review && !done;
+  const product = products.find((p) => page === "product/" + p._id);
+  const shop = !payment && !review && !done && !product;
+  const count = Object.values(cart).reduce((a, b) => a + b, 0);
+  function openCategory() {
+    choose(product.category);
+    location.hash = "shop";
+  }
   function change(id, delta) {
     setReceipt(null);
     setError("");
@@ -153,7 +172,7 @@ function Store() {
       <header>
         <strong>
           <Layers color="#eb552f" size={30} />
-          DeskDrop
+          Quickmart
         </strong>
         <span>
           <MapPin size={17} /> Campus store
@@ -182,7 +201,7 @@ function Store() {
           </>
         )}
       </header>
-      <main className={shop ? "store" : "step"} key={page}>
+      <main className={shop || product ? "store" : "step"} key={page}>
         {shop && (
           <section>
             {browsing && (
@@ -232,6 +251,11 @@ function Store() {
                     {!items.length && <p>No matches. Try another search.</p>}
                     {items.map((p) => (
                       <article key={p._id}>
+                        <button
+                          className="openProduct"
+                          aria-label={"View " + p.name}
+                          onClick={() => (location.hash = "product/" + p._id)}
+                        />
                         <div className="art">
                           <Photo id={p._id} />
                         </div>
@@ -274,7 +298,80 @@ function Store() {
             })}
           </section>
         )}
-        {!shop && (
+        {product && (
+          <section className="detail">
+            <button onClick={() => (location.hash = "shop")}>
+              <ArrowLeft size={16} /> Back to store
+            </button>
+            <div className="productInfo">
+              <Photo id={product._id} />
+              <div>
+                <button className="department" onClick={openCategory}>
+                  {product.category} ›
+                </button>
+                <h1>{product.name}</h1>
+                <p>{product.detail}</p>
+                <h2>₹{product.price}</h2>
+                <p>
+                  <MapPin size={15} /> Free pickup at the campus store
+                </p>
+                {cart[product._id] ? (
+                  <div className="counter">
+                    <button
+                      aria-label="Decrease quantity"
+                      onClick={() => change(product._id, -1)}
+                    >
+                      −
+                    </button>
+                    {cart[product._id]}
+                    <button
+                      aria-label="Increase quantity"
+                      disabled={cart[product._id] >= 9}
+                      onClick={() => change(product._id, 1)}
+                    >
+                      +
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    className="order"
+                    onClick={() => change(product._id, 1)}
+                  >
+                    Add to cart · ₹{product.price}
+                  </button>
+                )}
+                {!!count && (
+                  <button
+                    className="order"
+                    onClick={() => (location.hash = "checkout")}
+                  >
+                    Review cart · {count} · ₹{total}
+                  </button>
+                )}
+              </div>
+            </div>
+            <h2>More in {product.category}</h2>
+            <div className="rail">
+              {products
+                .filter(
+                  (p) =>
+                    p.category === product.category && p._id !== product._id,
+                )
+                .slice(0, 6)
+                .map((p) => (
+                  <button
+                    className="related"
+                    key={p._id}
+                    onClick={() => (location.hash = "product/" + p._id)}
+                  >
+                    <Photo id={p._id} />
+                    {p.name} · ₹{p.price}
+                  </button>
+                ))}
+            </div>
+          </section>
+        )}
+        {!shop && !product && (
           <aside id="bag">
             {!shop && !done && (
               <button
@@ -380,16 +477,29 @@ function Store() {
                         {m === "demo" ? "UPI simulation" : "Pay at pickup"}
                       </label>
                     ))}
-                    <p>
-                      Demo checkout only. No real payment or bank details
-                      required.
-                    </p>
+                    <div className="paySummary" role="status" key={method}>
+                      <b>
+                        {method === "demo"
+                          ? "Demo UPI · No money charged"
+                          : "Pay when collecting your order"}
+                      </b>
+                      <p>
+                        Due now (simulation){" "}
+                        <strong>₹{method === "demo" ? total : 0}</strong>
+                      </p>
+                      <p>
+                        Due at pickup{" "}
+                        <strong>₹{method === "pickup" ? total : 0}</strong>
+                      </p>
+                    </div>
                   </>
                 )}
                 {error && <p role="alert">{error}</p>}
                 <button className="order" disabled={busy}>
                   {busy
-                    ? "Placing…"
+                    ? method === "demo"
+                      ? "Simulating payment…"
+                      : "Reserving order…"
                     : shop
                       ? "Checkout →"
                       : review

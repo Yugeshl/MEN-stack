@@ -1,8 +1,8 @@
-# DeskDrop
+# Quickmart
 
-A campus convenience store for students who want to reserve supplies between classes. Search 41 products across nine categories, adjust quantities, enter a pickup name and show the order reference at the store. Review your bag, then choose simulated UPI or pay at pickup. No money is transferred.
+A campus convenience store for students who want to reserve supplies between classes. Search 91 products across nine categories, adjust quantities, enter a pickup name and show the order reference at the store. Review your bag, then choose simulated UPI or pay at pickup. No money is transferred.
 
-![DeskDrop catalog and pickup bag](store.png)
+![Quickmart catalog and pickup bag](store.png)
 
 ![Demo payment screen](payment.png)
 
@@ -27,6 +27,8 @@ Open http://127.0.0.1:3127 on this computer. The app runs in the background with
 | Follow logs | `docker compose logs -f app` |
 | Remove containers while retaining orders | `docker compose down` |
 
+Select any product for its pack size, price, category and related items. Checkout shows how much is due now and at pickup for each demo payment option.
+
 ## How an order works
 
 1. `server.js` connects to MongoDB and starts Express inside the app container. `app.js` inserts missing catalog entries without overwriting existing prices.
@@ -42,7 +44,7 @@ Run `docker compose run --rm --build checks` to build the optional test containe
 - Browser tests cover search, category filters, cart updates, checkout navigation and both payment options at desktop and mobile sizes.
 - To check manually, add two grid notebooks and one pencil set. The total should be ₹617. Decrease the pencil set to zero and verify it disappears and the total becomes ₹498.
 
-Product images are AI-generated studio-style illustrations combined in two local image sheets. They represent sample products.
+Product images are AI-generated studio-style illustrations combined in three local image sheets. They represent sample products.
 
 ## Prototype limits
 

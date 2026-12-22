@@ -17,11 +17,15 @@ try {
     const click = (name) =>
       page.getByRole("button", { name, exact: true }).click();
     await click("Fresh");
-    assert.equal(await page.locator("article").count(), 11);
+    assert.equal(await page.locator("article").count(), 21);
+    await click("View Tomatoes");
+    await click("Add to cart · ₹32");
+    await click("Decrease quantity");
+    await click("Back to store");
     await click("Add Green peas");
     await click("Remove one Green peas");
     await click("Tools");
-    assert.equal(await page.locator("article").count(), 3);
+    assert.equal(await page.locator("article").count(), 8);
     await click("All");
     await page.getByRole("searchbox").fill("coffee");
     assert.equal(await page.locator("article").count(), 1);
@@ -48,6 +52,7 @@ try {
       await page.getByText(/Demo payment complete/).waitFor();
     } else {
       await page.getByText("Pay at pickup").click();
+      await page.locator(".paySummary").getByText("₹617").waitFor();
       await click("Place order");
       await page.getByText(/Pay at pickup/).waitFor();
     }
