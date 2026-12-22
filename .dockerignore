@@ -6,3 +6,4 @@ dist
 *.png
 !public/catalog.png
 shots
+!public/fresh.png

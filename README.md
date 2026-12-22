@@ -1,6 +1,6 @@
 # DeskDrop
 
-A campus stationery shop for students who want to reserve supplies between classes. Search 16 products across seven categories, adjust quantities, enter a pickup name and show the order reference at the store. Review your bag, then choose simulated UPI or pay at pickup. No money is transferred.
+A campus convenience store for students who want to reserve supplies between classes. Search 41 products across nine categories, adjust quantities, enter a pickup name and show the order reference at the store. Review your bag, then choose simulated UPI or pay at pickup. No money is transferred.
 
 ![DeskDrop catalog and pickup bag](store.png)
 
@@ -42,7 +42,7 @@ Run `docker compose run --rm --build checks` to build the optional test containe
 - Browser tests cover search, category filters, cart updates, checkout navigation and both payment options at desktop and mobile sizes.
 - To check manually, add two grid notebooks and one pencil set. The total should be ₹617. Decrease the pencil set to zero and verify it disappears and the total becomes ₹498.
 
-Product images are AI-generated studio-style illustrations combined in a single local image sheet. They represent sample products.
+Product images are AI-generated studio-style illustrations combined in two local image sheets. They represent sample products.
 
 ## Prototype limits
 

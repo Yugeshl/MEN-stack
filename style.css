@@ -433,3 +433,263 @@ a {
     }
   }
 }
+body {
+  background: white;
+  --green: #154be3;
+  --ink: #252837;
+}
+header {
+  gap: 28px;
+}
+header strong {
+  color: #164bea;
+  font-weight: 850;
+}
+.search {
+  flex: 1;
+  margin: 0;
+  background: #f4f5f9;
+  border-color: #eceef3;
+}
+.search input {
+  background: transparent;
+}
+.cart {
+  background: var(--green);
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 14px 24px;
+}
+.cart:disabled {
+  background: #dfe1e9;
+  color: #555968;
+  opacity: 1;
+}
+.cart:hover:not(:disabled),
+.order:hover,
+a:hover {
+  background: #1234a3;
+}
+.store {
+  display: block;
+  margin-top: 18px;
+}
+.promos,
+.rail,
+nav {
+  display: flex;
+  overflow: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: #dfe4f2 transparent;
+}
+.promos {
+  gap: 16px;
+}
+.promos button {
+  flex: none;
+  width: calc((100% - 32px) / 3);
+  aspect-ratio: 1.68;
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  text-align: left;
+  padding: 2.4%;
+  background: #ffdfb9;
+  color: #982b0b;
+  scroll-snap-align: start;
+}
+.promos button:nth-child(2) {
+  background: #f4d9ef;
+  color: #a50b51;
+}
+.promos button:nth-child(3) {
+  background: #e2e7ff;
+  color: #293b85;
+}
+.promos strong {
+  font-size: clamp(21px, 2.3vw, 34px);
+  line-height: 1.05;
+  max-width: 64%;
+  letter-spacing: -0.045em;
+  position: relative;
+  z-index: 1;
+}
+.promos button > span:not(.photo) {
+  display: inline-block;
+  padding: 10px 17px;
+  margin-top: 12%;
+  border-radius: 40px;
+  background: white;
+  font-weight: 750;
+  position: relative;
+  z-index: 1;
+}
+.promos .photo {
+  position: absolute;
+  right: -9%;
+  bottom: -12%;
+  width: 56%;
+  border-radius: 50%;
+  transform: rotate(-12deg);
+  box-shadow: 0 0 0 9px #ffffff48;
+  transition: transform 0.25s;
+}
+.promos button:hover .photo {
+  transform: scale(1.08);
+}
+.fresh {
+  background-image: url(/fresh.png);
+  background-size: 500% 500%;
+}
+nav {
+  flex-wrap: nowrap;
+  margin: 22px 0 0;
+  padding-bottom: 6px;
+}
+nav button {
+  flex: none;
+}
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 23px 0 16px;
+}
+.heading h2 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  letter-spacing: -0.5px;
+}
+.heading button {
+  color: var(--green);
+  background: none;
+  padding: 6px;
+}
+.rail,
+.results {
+  gap: 14px;
+  padding-bottom: 10px;
+}
+.results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+}
+article {
+  position: relative;
+  scroll-snap-align: start;
+  border: none;
+  padding: 0;
+  box-shadow: none;
+  color: #626676;
+}
+.rail article {
+  flex: 0 0 clamp(142px, 12vw, 165px);
+}
+.art {
+  height: auto;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 15px;
+  background: #f6f7fa;
+}
+.art .photo {
+  width: 86%;
+  mix-blend-mode: multiply;
+}
+.art .fresh {
+  width: 100%;
+  mix-blend-mode: normal;
+}
+article h3 {
+  font-size: 15px;
+  min-height: 40px;
+  margin: 13px 0 2px;
+}
+article footer {
+  padding-top: 8px;
+  font-size: 17px;
+  display: block;
+}
+.add,
+.counter {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  box-shadow: 0 2px 6px #17284322;
+}
+.add {
+  width: 39px;
+  padding: 0;
+  background: white;
+  border: 1.5px solid var(--green);
+}
+.add:hover {
+  background: #164bea;
+}
+@media (max-width: 900px) {
+  header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .search {
+    order: 4;
+    flex: 1 0 100%;
+  }
+  .promos button {
+    width: 300px;
+    padding: 22px;
+  }
+  .cart {
+    padding: 10px;
+  }
+  .store {
+    margin-top: 12px;
+  }
+}
+@media (max-width: 550px) {
+  header {
+    padding: 12px 4%;
+  }
+  header strong {
+    font-size: 19px;
+    gap: 4px;
+  }
+  header > span {
+    font-size: 11px;
+    gap: 2px;
+  }
+  .cart {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .promos button {
+    width: 84%;
+    max-width: 320px;
+  }
+  .rail article {
+    flex-basis: 135px;
+  }
+  .results {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .heading {
+    margin: 14px 0;
+  }
+  .heading h2 {
+    font-size: 18px;
+  }
+  nav {
+    margin-top: 14px;
+  }
+  article {
+    font-size: 13px;
+  }
+  a {
+    z-index: 3;
+  }
+}
+.promos button { display: block; } .promos button > span:not(.photo) { white-space: nowrap; }

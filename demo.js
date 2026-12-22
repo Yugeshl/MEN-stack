@@ -16,6 +16,10 @@ try {
     await page.goto("http://127.0.0.1:" + server.address().port);
     const click = (name) =>
       page.getByRole("button", { name, exact: true }).click();
+    await click("Fresh");
+    assert.equal(await page.locator("article").count(), 11);
+    await click("Add Green peas");
+    await click("Remove one Green peas");
     await click("Tools");
     assert.equal(await page.locator("article").count(), 3);
     await click("All");
@@ -23,7 +27,7 @@ try {
     assert.equal(await page.locator("article").count(), 1);
     await click("All");
     await click("Add Grid notebook");
-    await click("Increase Grid notebook");
+    await click("Add another Grid notebook");
     await click("Add Studio pencil set");
     await page.evaluate(() => window.scrollTo(0, 0));
     assert.ok(
@@ -32,8 +36,8 @@ try {
       ),
     );
     if (width === 1360)
-      await page.screenshot({ path: "/shots/store.png", fullPage: true });
-    await click("Checkout →");
+      await page.screenshot({ path: "/shots/store.png", fullPage: false });
+    await click("Checkout");
     await page.getByLabel("Pickup name").fill("Demo");
     await click("Continue to payment");
     await click("Edit order");

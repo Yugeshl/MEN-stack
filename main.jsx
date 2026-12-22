@@ -20,6 +20,19 @@ async function request(url, options) {
 }
 
 function Photo({ id }) {
+  if (id >= 16) {
+    const i = id - 16;
+    return (
+      <span
+        aria-hidden="true"
+        className="photo fresh"
+        style={{
+          backgroundPosition:
+            (i % 5) * 25 + "% " + Math.floor(i / 5) * 25 + "%",
+        }}
+      />
+    );
+  }
   return (
     <span
       className="photo"
@@ -69,6 +82,33 @@ function Store() {
     page === "payment" && lines.length > 0 && name.trim().length >= 2;
   const review = page === "checkout" && lines.length > 0;
   const done = page === "success" && receipt;
+  const categories = [
+    "Fresh",
+    "Breakfast",
+    "Snacks",
+    "Drinks",
+    "Paper",
+    "Tools",
+    "Bags",
+    "Tech",
+    "Art",
+  ];
+  const browsing = filter === "All" && !query.trim();
+  const shelves = browsing
+    ? [
+        ["Farm picks", "Fresh"],
+        ["Breakfast essentials", "Breakfast"],
+        ["Snacks & treats", "Snacks"],
+        ["Cool drinks", "Drinks"],
+        ["Study supplies", "Paper", "Tools", "Art"],
+        ["Bags & tech", "Bags", "Tech"],
+      ]
+    : [[query.trim() ? "Search results" : filter]];
+  function choose(category) {
+    setFilter(category);
+    setQuery("");
+    window.scrollTo(0, 0);
+  }
   const shop = !payment && !review && !done;
   function change(id, delta) {
     setReceipt(null);
@@ -118,33 +158,50 @@ function Store() {
         <span>
           <MapPin size={17} /> Campus store
         </span>
-      </header>
-      <main className={shop ? "" : "step"} key={page}>
         {shop && (
-          <section>
-            <div className="banner">
-              <small>CAMPUS PICKUP</small>
-              <h1>
-                Campus essentials<span>.</span>
-              </h1>
-              <div className="collection">
-                <Photo id={0} />
-                <Photo id={8} />
-                <Photo id={12} />
-              </div>
-            </div>
+          <>
             <div className="search">
               <Search size={20} />
               <input
                 type="search"
                 aria-label="Search products"
-                placeholder="Search notebooks, snacks, tech…"
+                placeholder="Search for fruit, snacks, notebooks…"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
             </div>
+            <button
+              className="cart"
+              disabled={!lines.length}
+              onClick={() => (location.hash = "checkout")}
+              aria-label="Checkout"
+            >
+              <ShoppingBag size={20} />
+              {lines.length ? "₹" + total : "My cart"}
+            </button>
+          </>
+        )}
+      </header>
+      <main className={shop ? "store" : "step"} key={page}>
+        {shop && (
+          <section>
+            {browsing && (
+              <div className="promos">
+                {[
+                  ["Fresh from the farm", "Fresh", 19],
+                  ["A little sweet break", "Snacks", 32],
+                  ["Breakfast favourites", "Breakfast", 27],
+                ].map(([title, category, id]) => (
+                  <button key={category} onClick={() => choose(category)}>
+                    <strong>{title}</strong>
+                    <span>Shop now →</span>
+                    <Photo id={id} />
+                  </button>
+                ))}
+              </div>
+            )}
             <nav>
-              {["All", ...new Set(products.map((p) => p.category))].map((f) => (
+              {["All", ...categories].map((f) => (
                 <button
                   key={f}
                   aria-pressed={filter === f}
@@ -157,175 +214,194 @@ function Store() {
                 </button>
               ))}
             </nav>
-            <div className="grid">
-              {!visible.length && <p>No matches. Try a different search.</p>}
-              {visible.map((p) => (
-                <article key={p._id}>
-                  <div className="art">
-                    <Photo id={p._id} />
+            {shelves.map(([title, ...groups]) => {
+              const items = visible.filter(
+                (p) => !groups.length || groups.includes(p.category),
+              );
+              return (
+                <section key={title}>
+                  <div className="heading">
+                    <h2>{title}</h2>
+                    {browsing && groups.length === 1 && (
+                      <button onClick={() => choose(groups[0])}>
+                        See all ›
+                      </button>
+                    )}
                   </div>
-                  <h3>{p.name}</h3>
-                  {p.detail}
-                  <footer>
-                    ₹{p.price}
-                    {cart[p._id] ? (
-                      <div className="counter">
+                  <div className={browsing ? "rail" : "results"}>
+                    {!items.length && <p>No matches. Try another search.</p>}
+                    {items.map((p) => (
+                      <article key={p._id}>
+                        <div className="art">
+                          <Photo id={p._id} />
+                        </div>
+                        <h3>{p.name}</h3>
+                        {p.detail}
+                        <footer>
+                          ₹{p.price}
+                          {cart[p._id] ? (
+                            <div className="counter">
+                              <button
+                                aria-label={"Remove one " + p.name}
+                                onClick={() => change(p._id, -1)}
+                              >
+                                <Minus size={15} />
+                              </button>
+                              {cart[p._id]}
+                              <button
+                                disabled={cart[p._id] === 9}
+                                aria-label={"Add another " + p.name}
+                                onClick={() => change(p._id, 1)}
+                              >
+                                <Plus size={15} />
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              className="add"
+                              aria-label={"Add " + p.name}
+                              onClick={() => change(p._id, 1)}
+                            >
+                              <Plus size={23} />
+                            </button>
+                          )}
+                        </footer>
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
+          </section>
+        )}
+        {!shop && (
+          <aside id="bag">
+            {!shop && !done && (
+              <button
+                disabled={busy}
+                onClick={() => (location.hash = payment ? "checkout" : "shop")}
+              >
+                <ArrowLeft size={16} />
+                {payment ? "Edit order" : "Shop more"}
+              </button>
+            )}
+            <h2>
+              <ShoppingBag size={22} />{" "}
+              {payment
+                ? "2 / 2 · Payment"
+                : review
+                  ? "1 / 2 · Review order"
+                  : done
+                    ? "Confirmation"
+                    : "Your bag (" +
+                      Object.values(cart).reduce((a, b) => a + b, 0) +
+                      ")"}
+            </h2>
+            {done ? (
+              <div role="status">
+                <CheckCircle /> <h3>Order placed</h3>
+                Show this reference at the campus store · ₹{receipt.total}.{" "}
+                {receipt.method === "demo"
+                  ? "Demo payment complete. No money charged."
+                  : "Pay at pickup."}
+                <p>{receipt.id}</p>
+                <button
+                  className="order"
+                  onClick={() => (location.hash = "shop")}
+                >
+                  Continue shopping
+                </button>
+              </div>
+            ) : !lines.length ? (
+              <div className="empty">
+                <ShoppingBag size={40} />
+                <h3>Your bag is empty</h3>Add an item to get started.
+              </div>
+            ) : (
+              <form onSubmit={checkout}>
+                {lines.map((p) => (
+                  <div className="line" key={p._id}>
+                    <Photo id={p._id} />
+                    <b>{p.name}</b>₹{p.price * cart[p._id]}
+                    {payment ? (
+                      <span>Qty {cart[p._id]}</span>
+                    ) : (
+                      <div>
                         <button
-                          aria-label={"Remove one " + p.name}
+                          type="button"
+                          disabled={busy}
+                          aria-label={"Decrease " + p.name}
                           onClick={() => change(p._id, -1)}
                         >
-                          <Minus size={15} />
+                          <Minus size={14} />
                         </button>
                         {cart[p._id]}
                         <button
-                          disabled={cart[p._id] === 9}
-                          aria-label={"Add another " + p.name}
+                          type="button"
+                          disabled={busy || cart[p._id] === 9}
+                          aria-label={"Increase " + p.name}
                           onClick={() => change(p._id, 1)}
                         >
-                          <Plus size={15} />
+                          <Plus size={14} />
                         </button>
                       </div>
-                    ) : (
-                      <button
-                        className="add"
-                        aria-label={"Add " + p.name}
-                        onClick={() => change(p._id, 1)}
-                      >
-                        Add <Plus size={16} />
-                      </button>
                     )}
-                  </footer>
-                </article>
-              ))}
-            </div>
-          </section>
+                  </div>
+                ))}
+                <footer>
+                  Total <b>₹{total}</b>
+                </footer>
+                {review && (
+                  <label>
+                    Pickup name
+                    <input
+                      name="pickup"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      required
+                      minLength="2"
+                      maxLength="50"
+                      placeholder="Your name"
+                    />
+                  </label>
+                )}
+                {payment && (
+                  <>
+                    <p>Campus store pickup · {name}</p>
+                    {["demo", "pickup"].map((m) => (
+                      <label className="option" key={m}>
+                        <input
+                          type="radio"
+                          name="method"
+                          checked={method === m}
+                          disabled={busy}
+                          onChange={() => setMethod(m)}
+                        />
+                        {m === "demo" ? "UPI simulation" : "Pay at pickup"}
+                      </label>
+                    ))}
+                    <p>
+                      Demo checkout only. No real payment or bank details
+                      required.
+                    </p>
+                  </>
+                )}
+                {error && <p role="alert">{error}</p>}
+                <button className="order" disabled={busy}>
+                  {busy
+                    ? "Placing…"
+                    : shop
+                      ? "Checkout →"
+                      : review
+                        ? "Continue to payment"
+                        : method === "demo"
+                          ? "Simulate payment · ₹" + total
+                          : "Place order"}
+                </button>
+              </form>
+            )}
+          </aside>
         )}
-        <aside id="bag">
-          {!shop && !done && (
-            <button
-              disabled={busy}
-              onClick={() => (location.hash = payment ? "checkout" : "shop")}
-            >
-              <ArrowLeft size={16} />
-              {payment ? "Edit order" : "Shop more"}
-            </button>
-          )}
-          <h2>
-            <ShoppingBag size={22} />{" "}
-            {payment
-              ? "2 / 2 · Payment"
-              : review
-                ? "1 / 2 · Review order"
-                : done
-                  ? "Confirmation"
-                  : "Your bag (" +
-                    Object.values(cart).reduce((a, b) => a + b, 0) +
-                    ")"}
-          </h2>
-          {done ? (
-            <div role="status">
-              <CheckCircle /> <h3>Order placed</h3>
-              Show this reference at the campus store · ₹{receipt.total}.{" "}
-              {receipt.method === "demo"
-                ? "Demo payment complete. No money charged."
-                : "Pay at pickup."}
-              <p>{receipt.id}</p>
-              <button
-                className="order"
-                onClick={() => (location.hash = "shop")}
-              >
-                Continue shopping
-              </button>
-            </div>
-          ) : !lines.length ? (
-            <div className="empty">
-              <ShoppingBag size={40} />
-              <h3>Your bag is empty</h3>Add an item to get started.
-            </div>
-          ) : (
-            <form onSubmit={checkout}>
-              {lines.map((p) => (
-                <div className="line" key={p._id}>
-                  <Photo id={p._id} />
-                  <b>{p.name}</b>₹{p.price * cart[p._id]}
-                  {payment ? (
-                    <span>Qty {cart[p._id]}</span>
-                  ) : (
-                    <div>
-                      <button
-                        type="button"
-                        disabled={busy}
-                        aria-label={"Decrease " + p.name}
-                        onClick={() => change(p._id, -1)}
-                      >
-                        <Minus size={14} />
-                      </button>
-                      {cart[p._id]}
-                      <button
-                        type="button"
-                        disabled={busy || cart[p._id] === 9}
-                        aria-label={"Increase " + p.name}
-                        onClick={() => change(p._id, 1)}
-                      >
-                        <Plus size={14} />
-                      </button>
-                    </div>
-                  )}
-                </div>
-              ))}
-              <footer>
-                Total <b>₹{total}</b>
-              </footer>
-              {review && (
-                <label>
-                  Pickup name
-                  <input
-                    name="pickup"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    required
-                    minLength="2"
-                    maxLength="50"
-                    placeholder="Your name"
-                  />
-                </label>
-              )}
-              {payment && (
-                <>
-                  <p>Campus store pickup · {name}</p>
-                  {["demo", "pickup"].map((m) => (
-                    <label className="option" key={m}>
-                      <input
-                        type="radio"
-                        name="method"
-                        checked={method === m}
-                        disabled={busy}
-                        onChange={() => setMethod(m)}
-                      />
-                      {m === "demo" ? "UPI simulation" : "Pay at pickup"}
-                    </label>
-                  ))}
-                  <p>
-                    Demo checkout only. No real payment or bank details
-                    required.
-                  </p>
-                </>
-              )}
-              {error && <p role="alert">{error}</p>}
-              <button className="order" disabled={busy}>
-                {busy
-                  ? "Placing…"
-                  : shop
-                    ? "Checkout →"
-                    : review
-                      ? "Continue to payment"
-                      : method === "demo"
-                        ? "Simulate payment · ₹" + total
-                        : "Place order"}
-              </button>
-            </form>
-          )}
-        </aside>
       </main>
       {shop && !!lines.length && <a href="#checkout">Checkout · ₹{total}</a>}
     </>

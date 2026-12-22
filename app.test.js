@@ -26,7 +26,7 @@ test("Store API", async (t) => {
   await t.test("seeding is repeatable", async () => {
     await createApp(db);
     const products = await (await fetch(url + "products")).json();
-    assert.equal(products.length, 16);
+    assert.equal(products.length, 41);
   });
   const item = { id: "0", qty: 2, price: 1 };
   await t.test("invalid orders never reach MongoDB", async () => {
