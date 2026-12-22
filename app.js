@@ -7,6 +7,16 @@ const catalog = [
   ["Daily planner", "Paper", 349, "Indigo · Undated"],
   ["Washi tape", "Tools", 89, "Mint · 10 m"],
   ["Fine liner", "Tools", 99, "Carbon · 0.5 mm"],
+  ["Canvas backpack", "Bags", 699, "Olive · 18 L"],
+  ["Book tote", "Bags", 299, "Cotton · Natural"],
+  ["Headphones", "Tech", 899, "Wireless · Black"],
+  ["Desk mouse", "Tech", 449, "Wireless · USB"],
+  ["Trail mix", "Snacks", 79, "Nuts & raisins · 50 g"],
+  ["Choco cookies", "Snacks", 49, "6 pieces"],
+  ["Cold coffee", "Drinks", 99, "Classic · 250 ml"],
+  ["Orange juice", "Drinks", 65, "Fresh · 200 ml"],
+  ["Watercolours", "Art", 199, "12 shades"],
+  ["Brush set", "Art", 129, "Round · 5 pack"],
 ].map(([name, category, price, detail], i) => ({
   _id: String(i),
   name,
@@ -29,10 +39,18 @@ export async function createApp(db) {
   const app = express();
   app.use(express.json({ limit: "8kb" }));
   app.get("/api/products", async (_, res) => {
-    res.json(await products.find().sort({ _id: 1 }).toArray());
+    res.json(
+      await products
+        .find()
+        .sort({ _id: 1 })
+        .collation({ locale: "en", numericOrdering: true })
+        .toArray(),
+    );
   });
   app.post("/api/orders", async (req, res) => {
-    const { name, items } = req.body ?? {};
+    const { name, items, method = "pickup" } = req.body ?? {};
+    if (!["pickup", "demo"].includes(method))
+      return res.status(400).json({ error: "Invalid payment option." });
     if (
       typeof name !== "string" ||
       name.trim().length < 2 ||
@@ -69,6 +87,7 @@ export async function createApp(db) {
       name: name.trim(),
       lines,
       total,
+      method,
       createdAt: new Date(),
     });
     res.status(201).json({ id: insertedId, total });

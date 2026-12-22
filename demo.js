@@ -19,10 +19,13 @@ try {
     await click("Tools");
     assert.equal(await page.locator("article").count(), 3);
     await click("All");
+    await page.getByRole("searchbox").fill("coffee");
+    assert.equal(await page.locator("article").count(), 1);
+    await click("All");
     await click("Add Grid notebook");
     await click("Increase Grid notebook");
     await click("Add Studio pencil set");
-    await page.getByLabel("Pickup name").fill("Demo");
+    await page.evaluate(() => window.scrollTo(0, 0));
     assert.ok(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -30,8 +33,21 @@ try {
     );
     if (width === 1360)
       await page.screenshot({ path: "store.png", fullPage: true });
-    await click("Place order");
-    await page.getByText(/pay ₹617/).waitFor();
+    await click("Checkout →");
+    await page.getByLabel("Pickup name").fill("Demo");
+    await click("Continue to payment");
+    await click("Edit order");
+    await click("Continue to payment");
+    if (width === 1360) {
+      await page.screenshot({ path: "payment.png" });
+      await click("Simulate payment · ₹617");
+      await page.getByText(/Demo payment complete/).waitFor();
+    } else {
+      await page.getByText("Pay at pickup").click();
+      await click("Place order");
+      await page.getByText(/Pay at pickup/).waitFor();
+    }
+    await page.getByText(/Show this reference/).waitFor();
     await page.close();
     console.log(width, "passed");
   }

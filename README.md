@@ -1,8 +1,10 @@
 # DeskDrop
 
-A campus stationery shop for students who want to reserve supplies between classes. Filter six products by category, adjust quantities, enter a pickup name and show the order reference at the store. Payment happens at pickup.
+A campus stationery shop for students who want to reserve supplies between classes. Search 16 products across seven categories, adjust quantities, enter a pickup name and show the order reference at the store. Review your bag, then choose simulated UPI or pay at pickup. No money is transferred.
 
 ![DeskDrop catalog and pickup bag](store.png)
+
+![Demo payment screen](payment.png)
 
 ## Run locally
 
@@ -24,7 +26,7 @@ By default the launcher downloads a real MongoDB binary on first use (about 882 
 
 1. `server.js` connects to MongoDB and starts Express on localhost. `app.js` inserts missing catalog entries without overwriting existing prices.
 2. Vite builds the React app in `main.jsx`. Express serves the build and handles `GET /api/products`. React tracks quantities by product ID and derives the displayed total in whole rupees.
-3. `POST /api/orders` accepts a name and an array of product IDs and quantities. Express validates the trimmed name (2–50 characters), unique known IDs and integer quantities (1–9). It calculates the total from MongoDB and saves a snapshot of each line so later price changes leave existing orders intact.
+3. `POST /api/orders` accepts a name, payment choice and an array of product IDs and quantities. Express validates the trimmed name (2–50 characters), unique known IDs and integer quantities (1–9). It calculates the total from MongoDB and saves a snapshot of each line so later price changes leave existing orders intact.
 4. React clears the bag after a successful response. On failure it keeps the selections and displays an error.
 
 ## Verification
@@ -40,3 +42,4 @@ The bag resets on refresh. There is no stock tracking, staff dashboard, authenti
 ## Code0 usage
 
 Code0 was not used in this implementation. The assessment's required Code0 activities remain outstanding.
+
