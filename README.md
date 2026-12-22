@@ -16,7 +16,7 @@ npm run build
 npm start
 ```
 
-Open http://127.0.0.1:3000 after the server prints its address. Repeat the build after changing the UI.
+Open http://127.0.0.1:3127 after the server prints its address. Repeat the build after changing the UI.
 
 By default the launcher downloads a real MongoDB binary on first use (about 882 MB on the tested Windows machine) and stores data in the ignored `.data` folder. Alternatively set `MONGODB_URI` in your shell before starting to use an existing MongoDB server. The app writes to the `deskdrop` database. Keep credentials out of Git. Use `PORT` to change the port.
 
