@@ -1,3 +1,12 @@
+import {
+  guest,
+  AccountMenu,
+  AccountPage,
+  Contact,
+  Coupons,
+} from "./account.jsx";
+import { savings, validContact } from "./offers.js";
+document.documentElement.dataset.theme = localStorage.theme || "light";
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -20,6 +29,7 @@ async function request(url, options) {
 }
 
 function Photo({ id }) {
+  if (id >= 91) id = [60, 1, 2][id - 91];
   if (id >= 41) {
     const cell = id - 41;
     return (
@@ -60,7 +70,24 @@ function Photo({ id }) {
 function Store() {
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(location.hash.slice(1) || "shop");
-  const [name, setName] = useState("");
+  const [profile, setProfile] = useState(() =>
+    JSON.parse(localStorage.quickProfile || "{}"),
+  );
+  const [contact, setContact] = useState(profile);
+  const [remember, setRemember] = useState(false);
+  const [code, setCode] = useState("");
+  function save(value) {
+    if (!validContact(value)) return false;
+    localStorage.quickProfile = JSON.stringify(value);
+    setProfile(value);
+    setContact(value);
+    return true;
+  }
+  function reset() {
+    localStorage.removeItem("quickGuest");
+    localStorage.removeItem("quickProfile");
+    location.replace(location.pathname);
+  }
   const [method, setMethod] = useState("demo");
   useEffect(() => {
     const sync = () => {
@@ -83,7 +110,17 @@ function Store() {
   }, []);
   if (!products) return <main>{error || "Loading store…"}</main>;
   const lines = products.filter((p) => cart[p._id]);
-  const total = lines.reduce((sum, p) => sum + p.price * cart[p._id], 0);
+  const subtotal = lines.reduce((sum, p) => sum + p.price * cart[p._id], 0);
+  const discount = savings(code, subtotal, method);
+  const total = subtotal - discount;
+  const account = [
+    "orders",
+    "Personal",
+    "Addresses",
+    "Wallet",
+    "Security",
+    "Settings",
+  ].includes(page);
   const visible = products.filter(
     (p) =>
       (filter === "All" || filter === p.category) &&
@@ -92,10 +129,11 @@ function Store() {
         .includes(query.trim().toLowerCase()),
   );
   const payment =
-    page === "payment" && lines.length > 0 && name.trim().length >= 2;
+    page === "payment" && lines.length > 0 && validContact(contact);
   const review = page === "checkout" && lines.length > 0;
   const done = page === "success" && receipt;
   const categories = [
+    "₹1 Shop",
     "Fresh",
     "Breakfast",
     "Snacks",
@@ -110,6 +148,7 @@ function Store() {
   const shelves = browsing
     ? [
         ["Farm picks", "Fresh"],
+        ["₹1 Shop", "₹1 Shop"],
         ["Breakfast essentials", "Breakfast"],
         ["Snacks & treats", "Snacks"],
         ["Cool drinks", "Drinks"],
@@ -123,7 +162,7 @@ function Store() {
     window.scrollTo(0, 0);
   }
   const product = products.find((p) => page === "product/" + p._id);
-  const shop = !payment && !review && !done && !product;
+  const shop = !account && !payment && !review && !done && !product;
   const count = Object.values(cart).reduce((a, b) => a + b, 0);
   function openCategory() {
     choose(product.category);
@@ -131,6 +170,7 @@ function Store() {
   }
   function change(id, delta) {
     setReceipt(null);
+    setCode("");
     setError("");
     setCart((old) => ({ ...old, [id]: (old[id] || 0) + delta }));
   }
@@ -141,9 +181,10 @@ function Store() {
       return;
     }
 
-    if (name.trim().length < 2)
-      return setError("Enter at least two characters.");
+    if (!validContact(contact))
+      return setError("Enter a valid address, mobile, email and PIN code.");
     if (!payment) {
+      if (remember) save(contact);
       setError("");
       location.hash = "payment";
       return;
@@ -154,11 +195,17 @@ function Store() {
       const items = lines.map((p) => ({ id: p._id, qty: cart[p._id] }));
       const order = await request("/api/orders", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, items, method }),
+        headers: { "X-Guest": guest(), "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contact,
+          items,
+          method,
+          coupon: discount ? code : "",
+        }),
       });
       setReceipt({ ...order, method });
-      setName("");
+      setContact(remember ? contact : profile);
+      setCode("");
       location.hash = "success";
       setCart({});
     } catch (e) {
@@ -174,9 +221,7 @@ function Store() {
           <Layers color="#eb552f" size={30} />
           Quickmart
         </strong>
-        <span>
-          <MapPin size={17} /> Campus store
-        </span>
+        <AccountMenu />
         {shop && (
           <>
             <div className="search">
@@ -273,7 +318,9 @@ function Store() {
                               </button>
                               {cart[p._id]}
                               <button
-                                disabled={cart[p._id] === 9}
+                                disabled={
+                                  cart[p._id] === (p.price === 1 ? 1 : 9)
+                                }
                                 aria-label={"Add another " + p.name}
                                 onClick={() => change(p._id, 1)}
                               >
@@ -313,7 +360,7 @@ function Store() {
                 <p>{product.detail}</p>
                 <h2>₹{product.price}</h2>
                 <p>
-                  <MapPin size={15} /> Free pickup at the campus store
+                  <MapPin size={15} /> Free delivery · Demo store
                 </p>
                 {cart[product._id] ? (
                   <div className="counter">
@@ -326,7 +373,9 @@ function Store() {
                     {cart[product._id]}
                     <button
                       aria-label="Increase quantity"
-                      disabled={cart[product._id] >= 9}
+                      disabled={
+                        cart[product._id] >= (product.price === 1 ? 1 : 9)
+                      }
                       onClick={() => change(product._id, 1)}
                     >
                       +
@@ -371,7 +420,15 @@ function Store() {
             </div>
           </section>
         )}
-        {!shop && !product && (
+        {account && (
+          <AccountPage
+            page={page}
+            profile={profile}
+            save={save}
+            reset={reset}
+          />
+        )}
+        {!account && !shop && !product && (
           <aside id="bag">
             {!shop && !done && (
               <button
@@ -397,11 +454,17 @@ function Store() {
             {done ? (
               <div role="status">
                 <CheckCircle /> <h3>Order placed</h3>
-                Show this reference at the campus store · ₹{receipt.total}.{" "}
-                {receipt.method === "demo"
+                Order confirmed · ₹{receipt.total}.{" "}
+                {receipt.method !== "cod"
                   ? "Demo payment complete. No money charged."
-                  : "Pay at pickup."}
+                  : "Cash on delivery."}
                 <p>{receipt.id}</p>
+                <button
+                  className="order"
+                  onClick={() => (location.hash = "orders")}
+                >
+                  Track order
+                </button>
                 <button
                   className="order"
                   onClick={() => (location.hash = "shop")}
@@ -435,7 +498,9 @@ function Store() {
                         {cart[p._id]}
                         <button
                           type="button"
-                          disabled={busy || cart[p._id] === 9}
+                          disabled={
+                            busy || cart[p._id] === (p.price === 1 ? 1 : 9)
+                          }
                           aria-label={"Increase " + p.name}
                           onClick={() => change(p._id, 1)}
                         >
@@ -449,47 +514,70 @@ function Store() {
                   Total <b>₹{total}</b>
                 </footer>
                 {review && (
-                  <label>
-                    Pickup name
-                    <input
-                      name="pickup"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      required
-                      minLength="2"
-                      maxLength="50"
-                      placeholder="Your name"
-                    />
-                  </label>
+                  <>
+                    <Contact value={contact} update={setContact} />
+                    <label className="option">
+                      <input
+                        type="checkbox"
+                        checked={remember}
+                        onChange={(e) => setRemember(e.target.checked)}
+                      />
+                      Save contact & address on this device
+                    </label>
+                  </>
                 )}
                 {payment && (
                   <>
-                    <p>Campus store pickup · {name}</p>
-                    {["demo", "pickup"].map((m) => (
-                      <label className="option" key={m}>
+                    <p>
+                      Deliver to {contact.name} · {contact.address},{" "}
+                      {contact.city} {contact.pin}
+                    </p>
+                    {Object.entries({
+                      cod: "Cash on delivery",
+                      demo: "UPI simulation",
+                      card: "Credit card simulation",
+                    }).map(([key, title]) => (
+                      <label className="option" key={key}>
                         <input
                           type="radio"
-                          name="method"
-                          checked={method === m}
                           disabled={busy}
-                          onChange={() => setMethod(m)}
+                          checked={method === key}
+                          onChange={() => {
+                            setMethod(key);
+                            if (!savings(code, subtotal, key)) setCode("");
+                          }}
                         />
-                        {m === "demo" ? "UPI simulation" : "Pay at pickup"}
+                        {title}
                       </label>
                     ))}
-                    <div className="paySummary" role="status" key={method}>
+                    <h3>Offers · choose one</h3>
+                    <Coupons
+                      subtotal={subtotal}
+                      code={code}
+                      select={
+                        busy
+                          ? null
+                          : (o) => {
+                              setCode(o?.code || "");
+                              if (o?.card) setMethod("card");
+                            }
+                      }
+                    />
+                    <div className="paySummary" role="status">
                       <b>
-                        {method === "demo"
-                          ? "Demo UPI · No money charged"
-                          : "Pay when collecting your order"}
+                        {method === "cod"
+                          ? "Pay the delivery partner"
+                          : "Simulation only · No money charged"}
                       </b>
                       <p>
-                        Due now (simulation){" "}
-                        <strong>₹{method === "demo" ? total : 0}</strong>
+                        Subtotal <strong>₹{subtotal}</strong>
                       </p>
                       <p>
-                        Due at pickup{" "}
-                        <strong>₹{method === "pickup" ? total : 0}</strong>
+                        Discount <strong>−₹{discount}</strong>
+                      </p>
+                      <p>
+                        {method === "cod" ? "Due on delivery" : "Demo payment"}
+                        <strong>₹{total}</strong>
                       </p>
                     </div>
                   </>
@@ -497,14 +585,14 @@ function Store() {
                 {error && <p role="alert">{error}</p>}
                 <button className="order" disabled={busy}>
                   {busy
-                    ? method === "demo"
+                    ? method !== "cod"
                       ? "Simulating payment…"
                       : "Reserving order…"
                     : shop
                       ? "Checkout →"
                       : review
                         ? "Continue to payment"
-                        : method === "demo"
+                        : method !== "cod"
                           ? "Simulate payment · ₹" + total
                           : "Place order"}
                 </button>

@@ -1,3 +1,4 @@
+import { validContact, savings } from "./offers.js";
 import express from "express";
 
 const catalog = [
@@ -92,6 +93,9 @@ const catalog = [
   ["Paint palette", "Art", 169, "10 shades"],
   ["Charcoal sticks", "Art", 89, "3 pack"],
   ["Sketch pad", "Art", 129, "A5 · 40 sheets"],
+  ["Sample crackers", "₹1 Shop", 1, "Trial pack · 1 per order"],
+  ["Mini pencil", "₹1 Shop", 1, "1 per order"],
+  ["Sticky notes sample", "₹1 Shop", 1, "5 sheets · 1 per order"],
 ].map(([name, category, price, detail], i) => ({
   _id: String(i),
   name,
@@ -122,18 +126,29 @@ export async function createApp(db) {
         .toArray(),
     );
   });
+  app.use("/api/orders", (req, res, next) => {
+    const guest = req.get("X-Guest");
+    if (!/^[a-f0-9-]{36}$/.test(guest || ""))
+      return res.status(400).json({ error: "Invalid guest session." });
+    res.locals.guest = guest;
+    res.set("Cache-Control", "no-store");
+    next();
+  });
+  app.get("/api/orders", async (req, res) =>
+    res.json(
+      await db
+        .collection("orders")
+        .find({ guest: res.locals.guest }, { projection: { guest: 0 } })
+        .sort({ createdAt: -1 })
+        .toArray(),
+    ),
+  );
   app.post("/api/orders", async (req, res) => {
-    const { name, items, method = "pickup" } = req.body ?? {};
-    if (!["pickup", "demo"].includes(method))
-      return res.status(400).json({ error: "Invalid payment option." });
-    if (
-      typeof name !== "string" ||
-      name.trim().length < 2 ||
-      name.trim().length > 50
-    )
+    const { contact, items, method, coupon = "" } = req.body ?? {};
+    if (!validContact(contact) || !["cod", "card", "demo"].includes(method))
       return res
         .status(400)
-        .json({ error: "Enter a pickup name of 2–50 characters." });
+        .json({ error: "Check delivery details and payment method." });
     if (
       !Array.isArray(items) ||
       !items.length ||
@@ -157,9 +172,23 @@ export async function createApp(db) {
       ...p,
       qty: items.find((i) => i.id === p._id).qty,
     }));
-    const total = lines.reduce((sum, p) => sum + p.price * p.qty, 0);
+    const subtotal = lines.reduce((sum, p) => sum + p.price * p.qty, 0);
+    const discount = savings(coupon, subtotal, method);
+    if (
+      typeof coupon !== "string" ||
+      (coupon && !discount) ||
+      lines.some((p) => p.price === 1 && p.qty > 1)
+    )
+      return res
+        .status(400)
+        .json({ error: "Invalid coupon or ₹1 item quantity." });
+    const total = subtotal - discount;
     const { insertedId } = await db.collection("orders").insertOne({
-      name: name.trim(),
+      contact,
+      guest: res.locals.guest,
+      coupon,
+      discount,
+      subtotal,
       lines,
       total,
       method,

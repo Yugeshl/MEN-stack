@@ -42,22 +42,45 @@ try {
     if (width === 1360)
       await page.screenshot({ path: "/shots/store.png", fullPage: false });
     await click("Checkout");
-    await page.getByLabel("Pickup name").fill("Demo");
+    for (const [label, value] of Object.entries({
+      "Full name": "Demo",
+      "Mobile number": "9000000000",
+      Email: "demo@example.com",
+      "House number and street": "123 Sample street",
+      "City or locality": "Chennai",
+      "PIN code": "600001",
+    }))
+      await page.getByLabel(label, { exact: true }).fill(value);
     await click("Continue to payment");
     await click("Edit order");
     await click("Continue to payment");
     if (width === 1360) {
-      await page.screenshot({ path: "/shots/payment.png" });
-      await click("Simulate payment · ₹617");
+      await page.getByText(/CARD50/).click();
+      await page.screenshot({ path: "/shots/payment.png", fullPage: true });
+      await click("Simulate payment · ₹567");
       await page.getByText(/Demo payment complete/).waitFor();
     } else {
-      await page.getByText("Pay at pickup").click();
-      await page.locator(".paySummary").getByText("₹617").waitFor();
+      await page.getByText("Cash on delivery").click();
+      await page.getByText(/SAVE30/).click();
+      await page.locator(".paySummary").getByText("₹587").waitFor();
       await click("Place order");
-      await page.getByText(/Pay at pickup/).waitFor();
+      await page.getByText(/Cash on delivery/).waitFor();
     }
-    await page.getByText(/Show this reference/).waitFor();
-    await page.close();
+    await click("Track order");
+    await page.locator(".map").waitFor();
+    await page.reload();
+    await page.locator(".map").waitFor();
+    if(width===1360)await page.screenshot({path:"/shots/tracking.png"})
+await page.locator("summary[aria-label=Profile]").click()
+await click("Settings")
+await click("Switch to dark mode")
+await page.reload()
+await click("Switch to light mode")
+await click("← Shop")
+await click("₹1 Shop")
+await click("Add Sample crackers")
+assert.ok(await page.getByLabel("Add another Sample crackers").isDisabled())
+await page.close();
     console.log(width, "passed");
   }
 } finally {
@@ -66,3 +89,4 @@ try {
   await client.db(database).dropDatabase();
   await client.close();
 }
+

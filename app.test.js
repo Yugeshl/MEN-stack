@@ -17,16 +17,30 @@ test("Store API", async (t) => {
     await client.close();
   });
   const url = "http://127.0.0.1:" + server.address().port + "/api/";
-  const post = (items, name = "Test") =>
+  const guest = crypto.randomUUID();
+  const post = (items, name = "Test", coupon = "", method = "demo") =>
     fetch(url + "orders", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items, name, total: 1 }),
+      headers: { "X-Guest": guest, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        items,
+        contact: {
+          name,
+          phone: "9000000000",
+          email: "test@example.com",
+          city: "Chennai",
+          address: "Test street",
+          pin: "600001",
+        },
+        coupon,
+        method,
+        total: 1,
+      }),
     });
   await t.test("seeding is repeatable", async () => {
     await createApp(db);
     const products = await (await fetch(url + "products")).json();
-    assert.equal(products.length, 91);
+    assert.equal(products.length, 94);
   });
   const item = { id: "0", qty: 2, price: 1 };
   await t.test("invalid orders never reach MongoDB", async () => {
@@ -49,5 +63,23 @@ test("Store API", async (t) => {
     assert.equal(order.id, saved._id.toString());
     assert.equal(saved.total, 617);
     assert.equal(order.total, 617);
+    assert.equal((await post([item], "Demo", "SAVE30")).status, 400);
+    assert.equal((await post([{ id: "91", qty: 2 }])).status, 400);
+    assert.equal(
+      (await post([{ ...item, qty: 3 }], "Demo", "CARD50", "cod")).status,
+      400,
+    );
+    assert.equal(
+      (
+        await (
+          await post([{ ...item, qty: 3 }], "Demo", "CARD50", "card")
+        ).json()
+      ).total,
+      697,
+    );
+    const history = async (id) =>
+      (await fetch(url + "orders", { headers: { "X-Guest": id } })).json();
+    assert.equal((await history(guest)).length, 2);
+    assert.equal((await history(crypto.randomUUID())).length, 0);
   });
 });

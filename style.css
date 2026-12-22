@@ -786,3 +786,220 @@ article .add {
     max-width: none;
   }
 }
+body {
+  background: #faf8f2;
+}
+.account,
+.account summary,
+.account button,
+.ends,
+.map {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.account {
+  margin-left: auto;
+}
+.account details {
+  position: relative;
+}
+.account summary,
+.history summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 10px;
+}
+.account button,
+.account summary {
+  background: transparent;
+  color: var(--ink);
+}
+.account button:hover,
+.account summary:hover {
+  color: var(--green);
+}
+.menu {
+  z-index: 10;
+  position: absolute;
+  right: 0;
+  top: 46px;
+  background: white;
+  padding: 8px;
+  width: 174px;
+  border-radius: 16px;
+  box-shadow: 0 10px 32px #18294126;
+}
+.menu button {
+  width: 100%;
+  justify-content: start;
+}
+fieldset {
+  border: none;
+  margin: 24px 0 0;
+  padding: 0;
+  min-width: 0;
+}
+legend {
+  font-size: 18px;
+  font-weight: bold;
+  color: var(--ink);
+}
+fieldset label {
+  margin-top: 10px;
+}
+fieldset input {
+  margin-bottom: 2px;
+  padding: 11px;
+}
+.coupons {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+.coupons button {
+  display: flex;
+  justify-content: space-between;
+  border: 1px dashed #8bace6;
+  background: #eef4ff;
+  color: #21448a;
+  text-align: left;
+  font-size: 13px;
+}
+.coupons button:disabled {
+  opacity: 0.75;
+}
+.coupons button[aria-pressed="true"] {
+  background: #154be3;
+  color: white;
+}
+.coupons button[aria-pressed="true"] b {
+  color: white;
+}
+.history {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+.history summary {
+  padding-left: 0;
+  color: var(--ink);
+}
+.map {
+  margin-top: 14px;
+  padding: 30px 15px;
+  border-radius: 14px;
+  background:
+    repeating-linear-gradient(30deg, transparent 0 32px, #ffffffb0 33px 39px),
+    repeating-linear-gradient(-53deg, #dfeee5 0 40px, #fff 42px 46px);
+  color: #16584b;
+}
+.route {
+  flex: 1;
+  border-top: 4px dashed #1c57d8;
+  position: relative;
+  margin: 0 9px;
+}
+.route svg {
+  position: absolute;
+  transform: translate(-50%, -55%);
+  background: #154be3;
+  color: white;
+  padding: 6px;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  transition: left 1s;
+}
+.ends {
+  justify-content: space-between;
+  margin-top: 6px;
+}
+.track li {
+  padding: 5px;
+  color: #888;
+}
+.track .reached {
+  color: var(--green);
+  font-weight: 600;
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #f3f5fc;
+  --line: #394153;
+  --green: #86aaff;
+}
+[data-theme="dark"] body {
+  background: #121722;
+  color: var(--ink);
+}
+[data-theme="dark"]
+  :is(
+    header,
+    aside,
+    .menu,
+    .search,
+    input,
+    .option,
+    nav button,
+    .related,
+    .department,
+    .paySummary,
+    .accountPage button:not(.order),
+    .line button,
+    .step aside > button,
+    .productInfo ~ button,
+    .detail > button
+  ) {
+  background: #222b3c;
+  color: #f1f4ff;
+  border-color: #48566e;
+}
+[data-theme="dark"] :is(article, .productInfo p) {
+  color: #c0c9dd;
+}
+[data-theme="dark"]
+  :is(.order, .cart, .counter, a, nav button[aria-pressed="true"]) {
+  background: #275acd;
+  color: white;
+}
+[data-theme="dark"] .coupons button:not([aria-pressed="true"]) b {
+  color: #213951;
+}
+[data-theme="dark"] .option:has(:checked) {
+  background: #253d64;
+  border-color: #82a8ff;
+}
+[data-theme="dark"] .heading button {
+  background: transparent;
+}
+@media (max-width: 760px) {
+  .account span {
+    display: none;
+  }
+  .account {
+    gap: 0;
+  }
+  .account button,
+  .account summary {
+    padding: 8px;
+  }
+  .account .menu button {
+    padding: 12px;
+  }
+  .menu {
+    right: -28px;
+  }
+  header {
+    gap: 5px;
+  }
+  .cart {
+    padding: 9px 7px;
+  }
+  header strong {
+    font-size: 18px;
+  }
+  .accountPage {
+    overflow-wrap: anywhere;
+  }
+}
