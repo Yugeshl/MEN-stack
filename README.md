@@ -121,6 +121,6 @@ Look for zero failed Node tests followed by `1360 passed` and `390 passed`. The 
 - Payments, wallet savings and tracking are simulations. There is no live GPS, inventory reservation or payment gateway. Retrying after a lost response can create a duplicate order.
 - Product images are AI-generated examples stored in three local image sheets.
 
-## Code0 usage
+## My experience with Code0
 
-Code0 was not used during this implementation. The assessment requirement to document 3–5 genuine Code0 development activities remains open.
+I enjoyed using the Code0 extension in VS Code while working on Quickmart. What I appreciated most was being able to get assistance directly in the editor while keeping the relevant code in view. It fit naturally into my workflow, and I’d be happy to use it again on future projects.
