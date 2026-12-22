@@ -1,0 +1,43 @@
+import { chromium } from "playwright-core";
+import { MongoMemoryServer } from "mongodb-memory-server-core";
+import { MongoClient } from "mongodb";
+import { createApp } from "./app.js";
+import assert from "node:assert/strict";
+
+const mongo = await MongoMemoryServer.create();
+const client = new MongoClient(mongo.getUri());
+const app = await createApp(client.db("demo"));
+const server = app.listen(0, "127.0.0.1");
+const browser = await chromium.launch({ channel: "msedge" });
+try {
+  for (const width of [1360, 390]) {
+    const page = await browser.newPage({ viewport: { width, height: 920 } });
+    page.setDefaultTimeout(5000);
+    await page.goto("http://127.0.0.1:" + server.address().port);
+    const click = (name) =>
+      page.getByRole("button", { name, exact: true }).click();
+    await click("Tools");
+    assert.equal(await page.locator("article").count(), 3);
+    await click("All");
+    await click("Add Grid notebook");
+    await click("Increase Grid notebook");
+    await click("Add Studio pencil set");
+    await page.getByLabel("Pickup name").fill("Demo");
+    assert.ok(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    if (width === 1360)
+      await page.screenshot({ path: "store.png", fullPage: true });
+    await click("Place order");
+    await page.getByText(/pay ₹617/).waitFor();
+    await page.close();
+    console.log(width, "passed");
+  }
+} finally {
+  await browser.close();
+  server.close();
+  await client.close();
+  await mongo.stop();
+}
